@@ -3,7 +3,7 @@ import { BASE_URL } from "./config";
 import { getAccessToken } from "@/features/auth/model/token-storage";
 
 export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
-    const token = getAccessToken();
+    let token = getAccessToken();
 
     let response = await fetch(`${BASE_URL}${endpoint}`, {
         ...options,
@@ -16,6 +16,7 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
 
     if (response.status === 401) {
         const newAccessToken = await refreshAccessToken();
+        token = newAccessToken;
 
         response = await fetch(`${BASE_URL}${endpoint}`, {
             ...options,
