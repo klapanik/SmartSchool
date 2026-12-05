@@ -10,7 +10,15 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
-from smart_school.models import Grade, ScheduleLesson, Quarter, QuarterGrade, LessonAttendance, SchoolAttendance
+from smart_school.models import (
+    Grade,
+    ScheduleLesson,
+    Quarter,
+    QuarterGrade,
+    LessonAttendance,
+    SchoolAttendance,
+)
+
 from .serializers import (
     ScheduleLessonSerializer,
     GradeSerializer,
@@ -148,14 +156,20 @@ class GradeAverageView(APIView):
             school=student.school_class.school,
         ).first()
 
+        group_by = request.query_params.get("group_by")
+
+        if not current_quarter:
+            if group_by == "subjects":
+                return Response([], status=status.HTTP_200_OK)
+
+            return Response({"average": 0}, status=status.HTTP_200_OK)
+
         grades = grades.filter(
             date__range=(
                 current_quarter.starts_at,
                 current_quarter.ends_at,
             )
         )
-
-        group_by = request.query_params.get("group_by")
 
         if group_by == "subjects":
             averages = (
@@ -230,8 +244,10 @@ class QuarterGradesView(APIView):
                     subject_grades = Grade.objects.filter(
                         student=student, subject=subject.id
                     )
-                    
-                    subjects_grades_list = [float(grade.grade) for grade in subject_grades]
+
+                    subjects_grades_list = [
+                        float(grade.grade) for grade in subject_grades
+                    ]
 
                     average_subject_grade = (
                         round(sum(subjects_grades_list) / len(subjects_grades_list), 0)
@@ -289,7 +305,7 @@ class SubjectView(APIView):
 
         serializer = SubjectSerializer(subjects, many=True)
 
-        return Response(serializer.data,  status=status.HTTP_200_OK)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 class AnalyticsView(APIView):
@@ -310,7 +326,7 @@ class AnalyticsView(APIView):
         11: "November",
         12: "December",
     }
-    
+
     RUSSIAN_MONTH = [
         "",
         "январь",
@@ -329,18 +345,21 @@ class AnalyticsView(APIView):
 
     def get(self, request):
         student = request.user.student_profile
-        
+
         today = timezone.localdate()
 
-        quarter = Quarter.objects.filter(
+        current_quarter = Quarter.objects.filter(
             starts_at__lte=today,
             ends_at__gte=today,
             school=student.school_class.school,
         ).first()
+        
+        if not current_quarter:
+            return Response({}, status=status.HTTP_200_OK)
 
         student_grades = Grade.objects.filter(
             student=student,
-            date__range=(quarter.starts_at, quarter.ends_at),
+            date__range=(current_quarter.starts_at, current_quarter.ends_at),
         ).select_related("subject")
 
         # 1. Best and worst grade
@@ -366,8 +385,7 @@ class AnalyticsView(APIView):
         # 2. Average grade for every month
 
         monthly_grades = (
-            student_grades
-            .values("date__year", "date__month")
+            student_grades.values("date__year", "date__month")
             .annotate(average_grade=Avg("grade"))
             .order_by("date__year", "date__month")
         )
@@ -376,16 +394,14 @@ class AnalyticsView(APIView):
             {
                 "month": self.MONTHS[item["date__month"]],
                 "average_grade": round(float(item["average_grade"]), 2),
-            } for item in monthly_grades
+            }
+            for item in monthly_grades
         ]
 
         # 3. Grade distribution
 
         grade_distribution_queryset = (
-            student_grades
-            .values("grade")
-            .annotate(count=Count("id"))
-            .order_by("grade")
+            student_grades.values("grade").annotate(count=Count("id")).order_by("grade")
         )
 
         total_grades = student_grades.count()
@@ -393,11 +409,7 @@ class AnalyticsView(APIView):
         grade_distribution = []
 
         for item in grade_distribution_queryset:
-            percentage = (
-                item["count"] / total_grades * 100
-                if total_grades
-                else 0
-            )
+            percentage = item["count"] / total_grades * 100 if total_grades else 0
 
             grade_distribution.append(
                 {
@@ -410,8 +422,7 @@ class AnalyticsView(APIView):
         # 4. Subjects and average grade for each subject
 
         subject_averages = list(
-            student_grades
-            .values("subject_id", "subject__name")
+            student_grades.values("subject_id", "subject__name")
             .annotate(average_grade=Avg("grade"))
             .order_by("-average_grade")
         )
@@ -435,7 +446,8 @@ class AnalyticsView(APIView):
                 {
                     "subject": item["subject__name"],
                     "averageGrade": round(float(item["average_grade"]), 2),
-                } for item in subject_averages[:limit]
+                }
+                for item in subject_averages[:limit]
             ]
 
             worst_subjects_queryset = reversed(subject_averages[-limit:])
@@ -444,36 +456,30 @@ class AnalyticsView(APIView):
                 {
                     "subject": item["subject__name"],
                     "averageGrade": round(float(item["average_grade"]), 2),
-                } for item in worst_subjects_queryset
+                }
+                for item in worst_subjects_queryset
             ]
 
         # 6. Previous quarter average for best/worst subject
 
-        previous_quarter = (
-            Quarter.objects.filter(
-                school=quarter.school,
-                number=quarter.number - 1,
-            ).first()
-        )
+        previous_quarter = Quarter.objects.filter(
+            school=current_quarter.school,
+            number=current_quarter.number - 1,
+        ).first()
 
         subjects_for_comparison = set()
 
         if best_subjects:
-            subjects_for_comparison.add(
-                best_subjects[0]["subject"]
-            )
+            subjects_for_comparison.add(best_subjects[0]["subject"])
 
         if worst_subjects:
-            subjects_for_comparison.add(
-                worst_subjects[0]["subject"]
-            )
+            subjects_for_comparison.add(worst_subjects[0]["subject"])
 
         previous_subject_averages = {}
 
         if previous_quarter and subjects_for_comparison:
             previous_subject_averages_queryset = (
-                Grade.objects
-                .filter(
+                Grade.objects.filter(
                     student=student,
                     quarter=previous_quarter,
                     subject__name__in=subjects_for_comparison,
@@ -483,21 +489,18 @@ class AnalyticsView(APIView):
             )
 
             previous_subject_averages = {
-                item["subject__name"]: round(float(item["average_grade"]), 2) for item in previous_subject_averages_queryset
+                item["subject__name"]: round(float(item["average_grade"]), 2)
+                for item in previous_subject_averages_queryset
             }
 
         if best_subjects:
-            best_subjects[0]["last_average_grade"] = (
-                previous_subject_averages.get(
-                    best_subjects[0]["subject"]
-                )
+            best_subjects[0]["last_average_grade"] = previous_subject_averages.get(
+                best_subjects[0]["subject"]
             )
 
         if worst_subjects:
-            worst_subjects[0]["last_average_grade"] = (
-                previous_subject_averages.get(
-                    worst_subjects[0]["subject"]
-                )
+            worst_subjects[0]["last_average_grade"] = previous_subject_averages.get(
+                worst_subjects[0]["subject"]
             )
 
         # 7. Workload by subjects
@@ -508,8 +511,7 @@ class AnalyticsView(APIView):
                 "grades_count": item["grades_count"],
             }
             for item in (
-                student_grades
-                .values("subject__name")
+                student_grades.values("subject__name")
                 .annotate(grades_count=Count("id"))
                 .order_by("-grades_count")
             )
@@ -517,10 +519,7 @@ class AnalyticsView(APIView):
 
         # 8. Comparison with class and previous quarter
 
-        subjects_for_comparison_ids = [
-            item["subject_id"]
-            for item in subject_averages
-        ]
+        subjects_for_comparison_ids = [item["subject_id"] for item in subject_averages]
 
         # Student's current average by subject
         student_subject_averages = {
@@ -530,13 +529,12 @@ class AnalyticsView(APIView):
 
         # Class average by subject
         class_subject_averages = (
-            Grade.objects
-            .filter(
+            Grade.objects.filter(
                 student__school_class=student.school_class,
                 subject_id__in=subjects_for_comparison_ids,
                 date__range=(
-                    quarter.starts_at,
-                    quarter.ends_at,
+                    current_quarter.starts_at,
+                    current_quarter.ends_at,
                 ),
             )
             .values("subject_id")
@@ -544,7 +542,8 @@ class AnalyticsView(APIView):
         )
 
         class_subject_averages = {
-            item["subject_id"]: round(float(item["average_grade"]), 2) for item in class_subject_averages
+            item["subject_id"]: round(float(item["average_grade"]), 2)
+            for item in class_subject_averages
         }
 
         # Previous quarter averages by subject
@@ -552,8 +551,7 @@ class AnalyticsView(APIView):
 
         if previous_quarter:
             previous_grades = (
-                QuarterGrade.objects
-                .filter(
+                QuarterGrade.objects.filter(
                     student=student,
                     quarter=previous_quarter,
                     subject_id__in=subjects_for_comparison_ids,
@@ -565,7 +563,8 @@ class AnalyticsView(APIView):
             )
 
             last_subject_averages = {
-                item["subject_id"]: round(float(item["average_grade"]), 2) for item in previous_grades
+                item["subject_id"]: round(float(item["average_grade"]), 2)
+                for item in previous_grades
             }
 
         comparison = []
@@ -580,12 +579,8 @@ class AnalyticsView(APIView):
                         student_subject_averages[subject_id],
                         2,
                     ),
-                    "class_grade": class_subject_averages.get(
-                        subject_id
-                    ),
-                    "last_grade": last_subject_averages.get(
-                        subject_id
-                    ),
+                    "class_grade": class_subject_averages.get(subject_id),
+                    "last_grade": last_subject_averages.get(subject_id),
                 }
             )
 
@@ -593,10 +588,10 @@ class AnalyticsView(APIView):
 
         absence_count = LessonAttendance.objects.filter(
             student=student,
-            date__range=(quarter.starts_at, quarter.ends_at),
+            date__range=(current_quarter.starts_at, current_quarter.ends_at),
             is_absent=True,
         ).count()
-        
+
         # 10. Absence data
 
         now = datetime.now()
@@ -611,14 +606,14 @@ class AnalyticsView(APIView):
             absence_data.append({"id": current_month - 1})
 
         absence_data.append({"id": current_month})
-        
+
         attendance = SchoolAttendance.objects.filter(
             student=self.request.user.student_profile,
             date__year__in=[now.year, now.year - 1],
         )
-        
+
         attendance_statuses = {}
-        
+
         for item in attendance:
             if item.is_absent:
                 if item.is_valid_reason:
@@ -648,25 +643,29 @@ class AnalyticsView(APIView):
             for i in range(days_count):
                 day_id = len(days) + 1
                 day_number = i + 1
-                
+
                 current_date = datetime(
                     year_to_check,
                     item["id"],
                     day_number,
                 ).date()
-                
+
                 attendance_status = attendance_statuses.get(current_date)
-                
+
                 if attendance_status:
-                    days.append({
-                        "id": day_id,
-                        "dayNumber": day_number,
-                        "status": attendance_status,
-                    })
+                    days.append(
+                        {
+                            "id": day_id,
+                            "dayNumber": day_number,
+                            "status": attendance_status,
+                        }
+                    )
                     continue
 
                 if (day_id - 6) % 7 == 0 or day_id % 7 == 0:
-                    days.append({"id": day_id, "dayNumber": day_number, "status": "weekend"})
+                    days.append(
+                        {"id": day_id, "dayNumber": day_number, "status": "weekend"}
+                    )
                 else:
                     days.append({"id": day_id, "dayNumber": day_number})
 
@@ -689,3 +688,24 @@ class AnalyticsView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+
+
+class DaysBeforeHolidays(APIView):
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        student = request.user.student_profile
+        today = timezone.localdate()
+
+        current_quarter = Quarter.objects.filter(
+            starts_at__lte=today,
+            ends_at__gte=today,
+            school=student.school_class.school,
+        ).first()
+
+        if current_quarter:
+            days_left = (current_quarter.ends_at - today).days
+            return Response({"days_left": days_left}, status=status.HTTP_200_OK)
+        else:
+            return Response({"days_left": 0}, status=status.HTTP_200_OK)
