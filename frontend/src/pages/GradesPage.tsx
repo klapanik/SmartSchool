@@ -62,9 +62,9 @@ export function GradesPage() {
             ) : averageGradeQuery.data?.average === 0 && gradesQuery.data?.length === 0 && averagesGradesQuery.data?.length === 0 ? (
                 <div className="flex flex-col items-center">
                     <div className="mb-2 mx-auto cursor-pointer">
-                        <ChartCandlestick size={48} />
+                        <ChartCandlestick className="size-11 md:size-12" />
                     </div>
-                    <p className="font-semibold text-xl">У вас пока нет оценок</p>
+                    <p className="font-semibold text-lg md:text-xl">У вас пока нет оценок</p>
                 </div>
             ) : isLoading || gradesQuery.data === undefined || averagesGradesQuery.data === undefined ? (
                 <>
