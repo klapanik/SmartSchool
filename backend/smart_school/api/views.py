@@ -481,7 +481,10 @@ class AnalyticsView(APIView):
             previous_subject_averages_queryset = (
                 Grade.objects.filter(
                     student=student,
-                    quarter=previous_quarter,
+                    date__range=(
+                        previous_quarter.starts_at,
+                        previous_quarter.ends_at,
+                    ),
                     subject__name__in=subjects_for_comparison,
                 )
                 .values("subject__name")
@@ -553,7 +556,10 @@ class AnalyticsView(APIView):
             previous_grades = (
                 QuarterGrade.objects.filter(
                     student=student,
-                    quarter=previous_quarter,
+                    date__range=(
+                        previous_quarter.starts_at,
+                        previous_quarter.ends_at,
+                    ),
                     subject_id__in=subjects_for_comparison_ids,
                 )
                 .values("subject_id")
