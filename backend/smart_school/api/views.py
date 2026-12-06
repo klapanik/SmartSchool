@@ -224,6 +224,7 @@ class QuarterGradesView(APIView):
 
         for quarter in quarters:
             quarter_id = quarter.id
+            print(quarter_id)
             quarter_grades = QuarterGradeSerializer(
                 (
                     QuarterGrade.objects.filter(student=student, quarter=quarter_id)
@@ -556,10 +557,7 @@ class AnalyticsView(APIView):
             previous_grades = (
                 QuarterGrade.objects.filter(
                     student=student,
-                    date__range=(
-                        previous_quarter.starts_at,
-                        previous_quarter.ends_at,
-                    ),
+                    quarter=previous_quarter,
                     subject_id__in=subjects_for_comparison_ids,
                 )
                 .values("subject_id")
