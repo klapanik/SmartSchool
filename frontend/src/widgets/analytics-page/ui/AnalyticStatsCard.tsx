@@ -31,7 +31,7 @@ export function AnalyticStatsCard(props: Props) {
                         </div>
                         {titleSubtext && <p className="text-gray-500">{titleSubtext}</p>}
                     </div>
-                    {number && subject === undefined && (
+                    {subject === undefined && (
                         <p className="text-xl lg:text-2xl font-bold">{number}</p>
                     )}
                 </div>

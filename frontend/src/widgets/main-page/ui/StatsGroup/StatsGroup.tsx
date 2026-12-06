@@ -5,16 +5,17 @@ type Props = {
     todaysLessonsAmount: string | number;
     latestGradesAmount: number;
     averageGrade: string | number;
+    daysLeft: number;
 };
 
-export function StatsGroup({ todaysLessonsAmount, latestGradesAmount, averageGrade }: Props) {
+export function StatsGroup({ todaysLessonsAmount, latestGradesAmount, averageGrade, daysLeft }: Props) {
     return (
         <div className="my-5 grid grid-cols-1 gap-5 sm:grid-cols-2 @3xl:grid-cols-4">
             <StatsCard
                 title="Сегодня уроков"
                 icon={CalendarDays}
                 number={todaysLessonsAmount}
-                subtext={todaysLessonsAmount === 0 ? "Выходной день" : "Сегодня рабочий день"}
+                subtext={todaysLessonsAmount === 0 ? "выходной день" : "сегодня рабочий день"}
             />
             <StatsCard
                 title="Оценки"
@@ -29,10 +30,10 @@ export function StatsGroup({ todaysLessonsAmount, latestGradesAmount, averageGra
                 subtext="за все время"
             />
             <StatsCard
-                title="Текущая неделя"
+                title="До каникул осталось"
                 icon={CalendarDays}
-                number={0}
-                subtext="Учебного года"
+                number={daysLeft}
+                subtext={daysLeft === 0 ? "дней,    !" : "дней"}
             />
         </div>
     );
