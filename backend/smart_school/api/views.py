@@ -224,7 +224,7 @@ class QuarterGradesView(APIView):
 
         for quarter in quarters:
             quarter_id = quarter.id
-            print(quarter_id)
+
             quarter_grades = QuarterGradeSerializer(
                 (
                     QuarterGrade.objects.filter(student=student, quarter=quarter_id)
@@ -243,7 +243,7 @@ class QuarterGradesView(APIView):
                 )
                 if not exists:
                     subject_grades = Grade.objects.filter(
-                        student=student, subject=subject.id
+                        student=student, subject=subject.id, date__range=(quarter.starts_at, quarter.ends_at),
                     )
 
                     subjects_grades_list = [
@@ -354,7 +354,7 @@ class AnalyticsView(APIView):
             ends_at__gte=today,
             school=student.school_class.school,
         ).first()
-        
+
         if not current_quarter:
             return Response({}, status=status.HTTP_200_OK)
 
