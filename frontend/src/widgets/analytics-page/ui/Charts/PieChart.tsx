@@ -25,8 +25,6 @@ export function ChartPieLabel({ chartData }: Props) {
         fill: `var(--chart-${11 - grade.grade})`,
     }));
 
-    console.log(updatedChartData);
-
     return (
         <Card>
             <CardHeader>

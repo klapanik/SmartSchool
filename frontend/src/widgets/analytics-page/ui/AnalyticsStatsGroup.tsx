@@ -30,8 +30,12 @@ export function AnalyticStatsGroup({
                 />
                 <AnalyticStatsCard
                     title="Худшая оценка"
-                    titleSubtext={`по предмету '${worst_grade.subject}'`}
-                    number={worst_grade.grade}
+                    titleSubtext={
+                        worst_grade?.subject
+                            ? `по предмету '${worst_grade.subject}'`
+                            : "у вас ещё нет оценок"
+                    }
+                    number={worst_grade?.grade || 0}
                     icon={CalendarDays}
                     prevNumber={5}
                     description="по предмету 'Математика'"
@@ -45,24 +49,29 @@ export function AnalyticStatsGroup({
                 />
             </div>
             <div className="grid grid-cols-1 @min-[550px]:grid-cols-2 gap-5">
-                <div>
-                    <AnalyticStatsCard
-                        title="Лучший предмет"
-                        subject={best_subjects[0].subject}
-                        number={best_subjects[0].averageGrade}
-                        icon={Trophy}
-                        prevNumber={best_subjects[0].last_average_grade}
-                    />
-                </div>
-                <div>
-                    <AnalyticStatsCard
-                        title="Трудный предмет"
-                        subject={worst_subjects[0].subject}
-                        number={worst_subjects[0].averageGrade}
-                        icon={TriangleAlert}
-                        prevNumber={worst_subjects[0].last_average_grade}
-                    />
-                </div>
+                {best_subjects[0] && (
+                    <div>
+                        <AnalyticStatsCard
+                            title="Лучший предмет"
+                            subject={best_subjects[0].subject}
+                            number={best_subjects[0].averageGrade}
+                            icon={Trophy}
+                            prevNumber={best_subjects[0].last_average_grade}
+                        />
+                    </div>
+                )}
+
+                {worst_subjects[0] && (
+                    <div>
+                        <AnalyticStatsCard
+                            title="Трудный предмет"
+                            subject={worst_subjects[0].subject}
+                            number={worst_subjects[0].averageGrade}
+                            icon={TriangleAlert}
+                            prevNumber={worst_subjects[0].last_average_grade}
+                        />
+                    </div>
+                )}
             </div>
         </section>
     );

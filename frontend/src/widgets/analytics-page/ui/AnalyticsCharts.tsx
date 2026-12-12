@@ -15,7 +15,9 @@ export function AnalyticsCharts({ analyticsData }: { analyticsData: Analytics })
                 <ChartLineLabel chartData={analyticsData.monthly_average} />
             )}
 
-            <ChartPieLabel chartData={analyticsData.grade_distribution} />
+            {analyticsData.grade_distribution.length > 1 && (
+                <ChartPieLabel chartData={analyticsData.grade_distribution} />
+            )}
 
             {analyticsData.best_subjects.length >= 3 && (
                 <HorizontalBarChart
