@@ -16,8 +16,9 @@ type Props = {
 
 export function ScheduleBlock({ data, isLinkNeeded = false, grades }: Props) {
     const { russianName, isToday, schedule } = data;
+    const lessonsNum = schedule.length;
 
-    if (schedule.length === 0) return <EmptySchedule weekday={russianName} />;
+    if (lessonsNum === 0) return <EmptySchedule weekday={russianName} />;
 
     const date = new Intl.DateTimeFormat("ru-RU", {
         day: "numeric",
@@ -35,9 +36,9 @@ export function ScheduleBlock({ data, isLinkNeeded = false, grades }: Props) {
     }
 
     return (
-        <div className="primary-block flex flex-col gap-5">
-            <div className="w-full px-3 flex justify-between items-center">
-                <h2 className="text-xl text-black font-semibold leading-5">{russianName}</h2>
+        <div className="border-2 border-primary rounded-lg flex flex-col">
+            <div className="w-full px-9 py-5 flex justify-between items-center rounded-t-sm bg-primary">
+                <h2 className="text-2xl text-white font-semibold leading-5">{russianName}</h2>
 
                 <div className="flex gap-5">
                     {isToday && (
@@ -46,11 +47,18 @@ export function ScheduleBlock({ data, isLinkNeeded = false, grades }: Props) {
                         </div>
                     )}
 
-                    <span className="text-gray-600">{schedule.length} уроков</span>
+                    <span className="text-smoky-white">
+                        {lessonsNum}{" "}
+                        {lessonsNum === 1
+                            ? "урок"
+                            : lessonsNum > 1 && lessonsNum < 5
+                              ? "урока"
+                              : "уроков"}
+                    </span>
                 </div>
             </div>
 
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3 px-4 py-5">
                 {schedule.map((lesson, i) => {
                     const isCurrentLesson =
                         timeToMinutes(String(currentTime)) >= timeToMinutes(lesson.starts_at) &&

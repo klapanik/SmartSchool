@@ -50,7 +50,7 @@ export function SchedulePage() {
                         <Skeleton className="w-full h-60" />
                     </>
                 ) : (
-                    <>
+                    <section className="grid grid-cols-2 gap-4">
                         <ScheduleBlock
                             data={scheduleQuery.data.monday}
                             grades={latestGradesQuery.data}
@@ -75,7 +75,7 @@ export function SchedulePage() {
                             data={scheduleQuery.data.friday}
                             grades={latestGradesQuery.data}
                         />
-                    </>
+                    </section>
                 )}
             </div>
         </section>

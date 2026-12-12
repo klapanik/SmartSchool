@@ -24,11 +24,11 @@ export function ScheduleLesson({
     return (
         <div
             className={cn(
-                "border rounded-xl border-gray-300 w-full flex px-6 py-4 justify-between items-center",
+                "border rounded-lg border-gray-300 w-full flex px-5 py-3 justify-between items-center",
                 { "bg-[#E6E1F5] border border-primary": isCurrentLesson },
             )}
         >
-            <div className="flex gap-3.5">
+            <div className="flex gap-3 shrink-0 mr-3">
                 <div className="flex flex-col justify-center items-center leading-5">
                     <span className="font-semibold">{number}</span>
                     <span className="text-gray-500 text-sm">урок</span>
@@ -44,7 +44,11 @@ export function ScheduleLesson({
                 </div>
             </div>
 
-            <div className="flex gap-5">
+            <div className="max-h-5 overflow-hidden cursor-pointer">
+                <p>Homework</p>
+            </div>
+
+            <div className="flex shrink-0 gap-5">
                 {grade != null && (
                     <div className="w-min my-auto">
                         <GradeBadge grade={grade} isApproximately={false} />
