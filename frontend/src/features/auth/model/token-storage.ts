@@ -8,6 +8,6 @@ export function setAccessToken(newToken: string) {
     accessToken = newToken;
 }
 
-export function cleanAccessToken() {
+export function clearAccessToken() {
     accessToken = "";
 }

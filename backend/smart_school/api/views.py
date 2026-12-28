@@ -261,7 +261,9 @@ class QuarterGradesView(APIView):
                 )
                 if not exists:
                     subject_grades = Grade.objects.filter(
-                        student=student, subject=subject.id, date__range=(quarter.starts_at, quarter.ends_at),
+                        student=student,
+                        subject=subject.id,
+                        date__range=(quarter.starts_at, quarter.ends_at),
                     )
 
                     subjects_grades_list = [
@@ -409,8 +411,12 @@ class AnalyticsView(APIView):
 
         # 2. Average grade for every month
 
+        all_student_grades = Grade.objects.filter(student=student).select_related(
+            "subject"
+        )
+
         monthly_grades = (
-            student_grades.values("date__year", "date__month")
+            all_student_grades.values("date__year", "date__month")
             .annotate(average_grade=Avg("grade"))
             .order_by("date__year", "date__month")
         )

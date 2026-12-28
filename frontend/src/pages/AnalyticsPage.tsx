@@ -5,6 +5,7 @@ import { AnalyticStatsGroup } from "@/widgets/analytics-page/ui/AnalyticsStatsGr
 import { AnalyticsCharts } from "@/widgets/analytics-page/ui/AnalyticsCharts";
 
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 
 export function AnalyticsPage() {
     const analyticsQuery = useAnalyticsQuery();
@@ -47,6 +48,20 @@ export function AnalyticsPage() {
             ) : isError ? (
                 <div className="primary-block">
                     <p>Произошла ошибка: {String(error)}</p>
+                </div>
+            ) : Object.keys(analyticsQuery.data).length === 0 ? (
+                <div className="primary-block">
+                    <div className="flex justify-between mb-3">
+                        <div>
+                            <p className="text-2xl font-bold">Четверть закончилась!</p>
+                            <p className="text-muted-foreground">Отличное время отдохнуть</p>
+                        </div>
+
+                        <p className="text-muted-foreground">аналитика не активна</p>
+                    </div>
+                    <Button className="text-white font-normal">
+                        Посмотреть аналитику за предыдущую четверть
+                    </Button>
                 </div>
             ) : (
                 <>

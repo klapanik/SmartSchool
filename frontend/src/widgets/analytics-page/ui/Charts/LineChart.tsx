@@ -9,11 +9,11 @@ import {
 } from "@/components/ui/chart";
 
 type Props = {
-    chartData: { month: string; value?: number }[];
+    chartData: { month: string; average_grade?: number }[];
 };
 
 const chartConfig = {
-    value: {
+    average_grade: {
         label: "Балл:",
     },
 } satisfies ChartConfig;
@@ -40,21 +40,21 @@ export function ChartLineLabel({ chartData }: Props) {
                         <XAxis
                             dataKey="month"
                             tickMargin={5}
-                            tickFormatter={(value: string) => value.slice(0, 3)}
+                            tickFormatter={(average_grade: string) => average_grade.slice(0, 3)}
                         />
                         <YAxis
                             domain={[0, 10]}
-                            dataKey="value"
+                            dataKey="average_grade"
                             tickLine={false}
                             axisLine={false}
                             tickMargin={8}
                         />
                         <ChartTooltip
-                            content={<ChartTooltipContent indicator="line" nameKey="value" />}
+                            content={<ChartTooltipContent indicator="line" nameKey="average_grade" />}
                         />
                         <Line
                             isAnimationActive={false}
-                            dataKey="value"
+                            dataKey="average_grade"
                             stroke="var(--color-chart-1)"
                             strokeWidth={2}
                             dot={{

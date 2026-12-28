@@ -5,8 +5,6 @@ import {
     RouterProvider,
 } from "react-router-dom";
 
-import { apiFetch } from "@/shared/api/fetch";
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
@@ -20,10 +18,7 @@ import { AnalyticsPage } from "@/pages/AnalyticsPage";
 import { GradesPage } from "@/pages/GradesPage";
 
 import { ActivationForm } from "@/features/auth/ui/ActivationForm/ActivationForm";
-import type { ActivationFormType } from "@/features/auth/ui/ActivationForm/zod";
 import { LoginForm } from "@/features/auth/ui/LoginForm/LoginForm";
-import type { LoginFormType } from "@/features/auth/ui/LoginForm/zod";
-import { setAccessToken } from "@/features/auth/model/token-storage";
 
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -34,65 +29,14 @@ const queryClient = new QueryClient({
         queries: {
             gcTime: 10 * 60 * 1000,
         },
+
+        mutations: {
+            retry: false,
+        },
     },
 });
 
 export function App() {
-    const handleUserActivation = async (data: ActivationFormType) => {
-        if (!data) return;
-
-        try {
-            const requestBody = {
-                code: data.code,
-                email: data.email,
-                password: data.password,
-            };
-
-            const result = await apiFetch("/user/activate/", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(requestBody),
-            });
-
-            console.log(result);
-        } catch (error) {
-            console.log(error);
-            // soon we will add loading and alerts for errors
-        } finally {
-            console.log("This is the end");
-        }
-    };
-
-    const handleLogin = async (data: LoginFormType) => {
-        if (!data) return;
-
-        try {
-            const requestBody = {
-                email: data.email,
-                password: data.password,
-            };
-
-            const result = await apiFetch<{ access: string; message?: string; success: boolean }>(
-                "/user/login/",
-                {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(requestBody),
-                },
-            );
-
-            if (result.access) setAccessToken(result.access);
-            if (result.success) window.location.href = "/home";
-
-            console.log(result);
-        } catch (error) {
-            console.log(error);
-            // soon we will add loading and alerts for errors
-        } finally {
-            console.log("This is the end");
-        }
-    };
-
     const routes = createRoutesFromElements(
         <>
             <Route path="/" element={<RootLayout />}>
@@ -105,11 +49,8 @@ export function App() {
             </Route>
 
             <Route path="/auth" element={<AuthLayout />}>
-                <Route
-                    path="/auth/activate"
-                    element={<ActivationForm onSubmit={handleUserActivation} />}
-                />
-                <Route path="/auth/login" element={<LoginForm onSubmit={handleLogin} />} />
+                <Route path="/auth/activate" element={<ActivationForm />} />
+                <Route path="/auth/login" element={<LoginForm />} />
             </Route>
         </>,
     );

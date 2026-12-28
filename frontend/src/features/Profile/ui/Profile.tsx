@@ -1,7 +1,3 @@
-import { useNavigate } from "react-router-dom";
-
-import { apiFetch } from "@/shared/api/fetch";
-
 import { useCurrentUserQuery } from "@/entities/user/api/queries";
 import { useSubjectsCountQuery } from "@/entities/subject/api/query";
 import { useAverageGradeQuery } from "@/entities/grades/api/queries";
@@ -15,17 +11,10 @@ import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export function Profile() {
-    const navigate = useNavigate();
+import { useLogoutMutation } from "@/features/auth/api/mutations/use-logout-mutation";
 
-    const handleLogout = async () => {
-        try {
-            await apiFetch("/user/logout/", { method: "POST" });
-            navigate("/auth/login");
-        } catch (error) {
-            console.error("Logout error:", error);
-        }
-    };
+export function Profile() {
+    const logoutMutation = useLogoutMutation();
 
     const userQuery = useCurrentUserQuery();
     const subjectsCountQuery = useSubjectsCountQuery();
@@ -91,7 +80,7 @@ export function Profile() {
                         email={userQuery.data?.email}
                         phone_number={userQuery.data?.phone_number}
                     />
-                    <ProfileSettings handleLogout={handleLogout} />
+                    <ProfileSettings handleLogout={() => logoutMutation.mutate()} />
                 </div>
             </div>
         </section>

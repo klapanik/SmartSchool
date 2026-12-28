@@ -7,7 +7,7 @@ export async function refreshAccessToken() {
         credentials: "include",
     });
 
-    if (response.status === 401) {
+    if (response.status === 401 || response.status === 500) {
         if (window.location.pathname !== "/auth/login") {
             window.location.href = "/auth/login";
         }

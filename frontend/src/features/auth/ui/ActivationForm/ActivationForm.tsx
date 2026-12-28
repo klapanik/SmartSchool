@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import type { SubmitHandler } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { activationFormSchema, type ActivationFormType } from "./zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+
+import { useActivateMutation } from "@/features/auth/api/mutations/use-activate-mutation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -18,15 +19,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Eye, EyeOff } from "lucide-react";
 
-type Props = {
-    onSubmit: SubmitHandler<ActivationFormType>;
-};
-
-export function ActivationForm({ onSubmit }: Props) {
+export function ActivationForm() {
     const navigate = useNavigate();
 
     const [isPassword, setIsPassword] = useState(true);
     const [isConfirmPassword, setIsConfirmPassword] = useState(true);
+
+    const userActivationMutation = useActivateMutation()
 
     const form = useForm<ActivationFormType>({
         resolver: zodResolver(activationFormSchema),
@@ -41,7 +40,7 @@ export function ActivationForm({ onSubmit }: Props) {
     return (
         <div className="grid gap-2">
             <Form {...form}>
-                <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3 sm:gap-3.5">
+                <form onSubmit={handleSubmit((data) => userActivationMutation.mutate(data))} className="flex flex-col gap-3 sm:gap-3.5">
                     <FormField
                         control={control}
                         name="code"

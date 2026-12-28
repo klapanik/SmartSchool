@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { useForm, type SubmitHandler } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { loginFormSchema, type LoginFormType } from "./zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+
+import { useLoginMutation } from "@/features/auth/api/mutations/use-login-mutation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -15,16 +17,13 @@ import {
     FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-
 import { Eye, EyeOff } from "lucide-react";
 
-type Props = {
-    onSubmit: SubmitHandler<LoginFormType>;
-};
-
-export function LoginForm({ onSubmit }: Props) {
+export function LoginForm() {
     const navigate = useNavigate();
     const [isPassword, setIsPassword] = useState(true);
+
+    const loginMutation = useLoginMutation();
 
     const form = useForm<LoginFormType>({
         resolver: zodResolver(loginFormSchema),
@@ -39,7 +38,7 @@ export function LoginForm({ onSubmit }: Props) {
     return (
         <div>
             <Form {...form}>
-                <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3 mb-2">
+                <form onSubmit={handleSubmit((data) => loginMutation.mutate(data))} className="flex flex-col gap-3 mb-2">
                     <FormField
                         control={control}
                         name="email"
