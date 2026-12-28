@@ -11,11 +11,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
-type Props = {
-    handleLogout: () => Promise<void>;
-};
-
-export const DeleteAccount = ({ handleLogout }: Props) => {
+export const DeleteAccount = ({ handleLogout }: { handleLogout: () => void }) => {
     return (
         <div className="w-full">
             <AlertDialog>
@@ -31,8 +27,8 @@ export const DeleteAccount = ({ handleLogout }: Props) => {
                             Вы уверены, что хотите выйти из аккаунта?
                         </AlertDialogTitle>
                         <AlertDialogDescription className="text-xs sm:text-sm text-gray-500 leading-relaxed">
-                            Все ваши данные, оценки и прогресс будут сохранены.
-                            Вы сможете войти в него снова.
+                            Все ваши данные, оценки и прогресс будут сохранены. Вы сможете войти в
+                            него снова.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
 
