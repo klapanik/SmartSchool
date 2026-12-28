@@ -72,6 +72,9 @@ class ScheduleView(APIView):
             .order_by("weekday", "lesson_number")
         )
 
+        if not lessons:
+            return Response(status=status.HTTP_204_NO_CONTENT)
+
         serializer = ScheduleLessonSerializer(lessons, many=True)
 
         today_weekday = timezone.localdate().isoweekday()
@@ -108,6 +111,9 @@ class GradesView(APIView):
             .order_by("-date")
         )
 
+        if not grades:
+            return Response(status=status.HTTP_204_NO_CONTENT)
+
         subject = request.query_params.get("subject")
         quarter = request.query_params.get("quarter")
         date_from = request.query_params.get("from")
@@ -121,6 +127,9 @@ class GradesView(APIView):
                 pk=quarter,
                 school=student.school_class.school,
             ).first()
+
+            if quarter is None:
+                return Response(status=status.HTTP_204_NO_CONTENT)
 
             grades = grades.filter(
                 date__range=(
@@ -147,6 +156,9 @@ class GradeAverageView(APIView):
         student = request.user.student_profile
 
         grades = Grade.objects.filter(student=student)
+
+        if not grades:
+            return Response(status=status.HTTP_204_NO_CONTENT)
 
         today = timezone.localdate()
 
@@ -204,6 +216,9 @@ class QuartersView(APIView):
             "number"
         )
 
+        if not quarters:
+            return Response(status=status.HTTP_204_NO_CONTENT)
+
         serializer = QuarterSerializer(quarters, many=True)
 
         return Response(serializer.data, status=status.HTTP_200_OK)
@@ -219,6 +234,9 @@ class QuarterGradesView(APIView):
             "number"
         )
         subjects = student.school_class.subjects.order_by("name")
+
+        if not quarters or not subjects:
+            return Response(status=status.HTTP_204_NO_CONTENT)
 
         quarter_grades_data = []
 
@@ -299,6 +317,9 @@ class SubjectView(APIView):
         student = request.user.student_profile
         subjects = student.school_class.subjects.order_by("name")
 
+        if not subjects:
+            return Response(status=status.HTTP_204_NO_CONTENT)
+
         count_only = request.query_params.get("count_only")
 
         if count_only == "true":
@@ -356,12 +377,15 @@ class AnalyticsView(APIView):
         ).first()
 
         if not current_quarter:
-            return Response({}, status=status.HTTP_200_OK)
+                    return Response(status=status.HTTP_204_NO_CONTENT)
 
         student_grades = Grade.objects.filter(
             student=student,
             date__range=(current_quarter.starts_at, current_quarter.ends_at),
         ).select_related("subject")
+
+        if not student_grades:
+                    return Response(status=status.HTTP_204_NO_CONTENT)
 
         # 1. Best and worst grade
 
